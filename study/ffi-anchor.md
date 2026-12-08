@@ -270,3 +270,14 @@ props whole-stream check: the archive's coder record parses as
 `-m0=ppmd:mem=16m:o=6` and every hard-coded constant in the bench/gates.
 
 
+
+## 8. PR state
+
+Local branch `perf/ffi-anchor-ppmd7` carries the whole campaign; the pre-commit
+gates passed on it. Pushing is blocked externally: the GitHub repo
+`JackDanger/pippyzippy` is **archived (read-only)** as of this run (verified via
+`gh repo view ... --json isArchived`), and no successor/live ppmd repo exists in
+the org list. The umbrella still path-depends on `../pippyzippy`, so the family
+build story is intact locally; `termag-pr-create` ran after the overlap check
+but the push to put a PR up needs the owner to un-archive (or re-name/re-create)
+the repo first.
