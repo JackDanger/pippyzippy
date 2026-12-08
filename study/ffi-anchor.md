@@ -225,6 +225,12 @@ members above parity — those are the ones the section grid hunts.)
 - **Encode-walk section remains above the C anchor on text-heavy members** (§4b
   residuals: geomean 1.018×, worst access_log 1.103×) — the open alignment item,
   same bench/A/B discipline as the family's other lanes.
+- **Encode-walk NO-GOs, measured (do not retry):** (a) hoisting the hot-arm
+  context loads into locals — within noise on every member (LLVM already hoists;
+  X2, two interleaved A/B rounds); (b) `#[inline(always)]` on
+  update1/update1_0/update2/update_bin/next_context — REGRESSED all legs in two
+  interleaved rounds on access_log and xml (enc up to 1.042x ratio worse, dec up
+  to 1.048x worse — X4; reverted).
 - **Encode-walk section:** aligned the emit hop (buffered sink mirroring 7zz's
   `CByteOutBufWrap`; consistent interleaved-A/B win on the highest-rate member,
   access_log 1.118 → 1.102/1.107×C). The per-symbol model-walk hot loop remains
