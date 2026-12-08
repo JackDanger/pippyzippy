@@ -8,6 +8,37 @@ fn main() {
     println!("cargo:rerun-if-changed=scripts/pre-commit");
     println!("cargo:rerun-if-changed=scripts/pre-push");
     install_git_hooks();
+    #[cfg(feature = "ffi-anchor")]
+    ffi_anchor::build();
+}
+
+/// `--features ffi-anchor`: compile 7-Zip's PPMd7 C reference (the vendored
+/// `external/7zip` submodule: Ppmd7.c model core + Ppmd7Dec.c/Ppmd7Enc.c, the
+/// `Ppmd7z_*` archive calls — PPMd var.H with the 7z range coder) as the
+/// bench/test oracle. Never part of the production crate.
+#[cfg(feature = "ffi-anchor")]
+mod ffi_anchor {
+    use std::path::Path;
+
+    pub fn build() {
+        let c_dir = Path::new("external/7zip/C");
+        if !c_dir.join("Ppmd7.c").exists() {
+            panic!(
+                "ffi-anchor needs the 7-Zip sources: \
+                 git submodule update --init --depth 1 external/7zip"
+            );
+        }
+        println!("cargo:rerun-if-changed=benches/ffi");
+        let mut b = cc::Build::new();
+        b.include(c_dir)
+            .opt_level(2)
+            .warnings(false)
+            .file("benches/ffi/ppmd7_c.c")
+            .file("external/7zip/C/Ppmd7.c")
+            .file("external/7zip/C/Ppmd7Dec.c")
+            .file("external/7zip/C/Ppmd7Enc.c")
+            .compile("pyz_7zip_ppmd7_c");
+    }
 }
 
 fn install_git_hooks() {

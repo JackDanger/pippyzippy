@@ -8,7 +8,7 @@ pub enum PippyZippyError {
     #[error("IO error: {0}")]
     Io(#[from] io::Error),
 
-    /// Error from the ppmd-rust backend (Phase 1).
+    /// Error from the PPMd7 backend.
     #[error("PPMd backend error: {0}")]
     Backend(String),
 

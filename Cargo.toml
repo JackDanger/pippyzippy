@@ -10,9 +10,19 @@ build = "build.rs"
 
 [dependencies]
 thiserror = "1"
-# Phase 1 wrapper backend: ppmd-rust provides a pure-Rust PPMd7 (7z) encoder + decoder.
-# Phase 2 will replace this with pippyzippy's own native PPMd implementation.
-ppmd-rust = "1.4"
+# Phase 2: the ppmd7 core is vendored into src/ppmd7 (from ppmd-rust v1.4.0,
+# CC0/MIT-0) with the FFI-anchor grid's alignment applied; see src/ppmd7/mod.rs.
+
+[build-dependencies]
+cc = { version = "1", optional = true }
+
+[features]
+# Compile 7-Zip's C Ppmd7 reference (external/7zip submodule) as the bench/test
+# oracle. Bench-only: the production crate stays pure Rust.
+ffi-anchor = ["dep:cc"]
+# Dormant upstream knob kept for vendored-file fidelity (src/ppmd7): switches the
+# model's internal refs from u32 offsets to tagged-pointer mode.
+unstable-tagged-offsets = []
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -24,3 +34,8 @@ harness = false
 [[bench]]
 name = "encode"
 harness = false
+
+[[bench]]
+name = "ffi_anchor"
+harness = false
+required-features = ["ffi-anchor"]
