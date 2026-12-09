@@ -21,6 +21,7 @@ the encode-walk section is the open alignment item.
 | streaming | ⬜ |
 | fuzz | ⬜ |
 | confidence-audit competitor grid (`benches/competitors`, study/confidence-audit-pippyzippy.md) | ✅ vendored ppmd-h / ppmd-turbo / ppmd-rust-1.5 legs; real-member decode ≤ C anchor (geomean ≈ 0.97), encode residual ≈ +2.5 %C (open ledger), run-shape rows receipted NO-GO |
+| slice-guarded range decoder (`study/slice-guarded-decoder.md`, branch `perf/slice-guarded-decoder`) | ✅ decode window + per-symbol 264 B input guard in `src/ppmd7/internal/ppmd7/range_coding.rs`; zeros/seq decode ours/turbo 0.55–0.97, ours/c 0.77–0.96 (the audit §7 lever landed); truncation sweep pins per-prefix byte/error identity (`tests/truncation_sweep.rs` + golden data) |
 
 **Confidence audit (2026-12-08, branch `perf/confidence-competitors`, stacked on this PR):** the competitor set (ppmd-turbo, ppmd-rust 1.4/1.5.2, the pyppmd 2017 var.H-lineage C) is vendored behind `--features ffi-anchor`; byte-identity gates pin ours == C == every competitor in both directions; per-section verdicts and the NO-GO ledger live in `study/confidence-audit-pippyzippy.md`.
 
