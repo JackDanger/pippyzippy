@@ -2,7 +2,22 @@ use super::*;
 use crate::ppmd7::{SYM_END, SYM_ERROR};
 
 impl<R: Read> PPMd7<RangeDecoder<R>> {
+    /// One decoded symbol. The window-edge path stages the model's full input
+    /// budget ([`begin_symbol`](RangeDecoder::begin_symbol)) and answers
+    /// truncation at this boundary ([`end_symbol`](RangeDecoder::end_symbol))
+    /// — the identical error the old per-byte `read_exact` raised, at the same
+    /// byte. The symbol core inlines into the per-byte `Ppmd7Decoder::read`
+    /// loop (single call site), so no call frame is paid per symbol.
+    #[inline(always)]
     pub(crate) fn decode_symbol(&mut self) -> Result<i32, std::io::Error> {
+        self.rc.begin_symbol()?;
+        let result = self.decode_symbol_body();
+        self.rc.end_symbol()?;
+        result
+    }
+
+    #[inline(always)]
+    fn decode_symbol_body(&mut self) -> Result<i32, std::io::Error> {
         unsafe {
             let mut char_mask: [u8; 256];
 
@@ -15,7 +30,7 @@ impl<R: Read> PPMd7<RangeDecoder<R>> {
 
                 count = count.wrapping_sub(s.as_ref().freq as u32);
                 if (count as i32) < 0 {
-                    self.rc.decode_final(0, s.as_ref().freq as u32)?;
+                    self.rc.decode_final(0, s.as_ref().freq as u32);
                     self.found_state = s;
                     let sym = s.as_ref().symbol;
                     self.update1_0();
@@ -31,7 +46,7 @@ impl<R: Read> PPMd7<RangeDecoder<R>> {
                     if (count as i32) < 0 {
                         let freq = s.as_ref().freq as u32;
                         self.rc
-                            .decode_final(hi_cnt.wrapping_sub(count).wrapping_sub(freq), freq)?;
+                            .decode_final(hi_cnt.wrapping_sub(count).wrapping_sub(freq), freq);
                         self.found_state = s;
                         let sym = s.as_ref().symbol;
                         self.update1();
@@ -64,7 +79,7 @@ impl<R: Read> PPMd7<RangeDecoder<R>> {
                 if code < size0 {
                     *prob = (pr + (1 << PPMD_INT_BITS)) as u16;
 
-                    self.rc.decode_bit_0(size0)?;
+                    self.rc.decode_bit_0(size0);
 
                     let sym = s.as_ref().symbol;
                     self.update_bin(s);
@@ -82,7 +97,7 @@ impl<R: Read> PPMd7<RangeDecoder<R>> {
                 self.prev_success = 0;
             }
             loop {
-                self.rc.normalize_remote()?;
+                self.rc.normalize_remote();
                 let mut mc = self.min_context;
                 let num_masked = mc.as_ref().num_stats as u32;
 
@@ -140,7 +155,7 @@ impl<R: Read> PPMd7<RangeDecoder<R>> {
                             .wrapping_sub(count)
                             .wrapping_sub(s.as_ref().freq as u32),
                         s.as_ref().freq as u32,
-                    )?;
+                    );
 
                     let see = self.get_see(see_source);
                     see.update();
