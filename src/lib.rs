@@ -1,7 +1,10 @@
 //! pippyzippy — Pure-Rust PPMd compression, part of the 7zippy umbrella.
 //!
-//! Phase 1: thin wrapper around the `ppmd-rust` crate (pure-Rust PPMd7 implementation).
-//! Phase 2: native PPMd implementation.
+//! The PPMd7 (7z variant) core is pippyzippy's own native implementation
+//! (Phase 2): vendored from the pure-Rust `ppmd-rust` v1.4.0 port of 7-Zip's
+//! `Ppmd7z` C code (CC0-1.0 OR MIT-0; see `src/ppmd7/mod.rs` for provenance
+//! and the one perf change vs upstream), then re-proved byte-identical to the
+//! vendored 7-Zip C anchor (`--features ffi-anchor`, see `study/ffi-anchor.md`).
 //!
 //! # PPMd7 properties
 //!
@@ -18,9 +21,12 @@ mod tests;
 
 use std::io::{Read, Write};
 
-use ppmd_rust::{Ppmd7Decoder, Ppmd7Encoder};
+use crate::ppmd7::{Ppmd7Decoder, Ppmd7Encoder};
 
 pub use error::{PippyZippyError, PippyZippyResult};
+
+#[doc(hidden)]
+pub mod ppmd7;
 
 /// Default PPMd7 model order. Matches 7zz's default (`-mo=6`).
 pub const DEFAULT_ORDER: u32 = 6;
@@ -36,7 +42,7 @@ pub const DEFAULT_MEM_SIZE: u32 = 16 * 1024 * 1024;
 /// `order` must be in `2..=64`. `mem_size` must be in `2048..=u32::MAX` (bytes).
 ///
 /// # Errors
-/// Returns [`PippyZippyError::Backend`] if the ppmd-rust encoder fails.
+/// Returns [`PippyZippyError::Backend`] if the encoder fails.
 pub fn encode(input: &[u8], order: u32, mem_size: u32) -> PippyZippyResult<Vec<u8>> {
     let mut out = Vec::new();
     let mut encoder = Ppmd7Encoder::new(&mut out, order, mem_size)
