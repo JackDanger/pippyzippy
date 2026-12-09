@@ -15,7 +15,13 @@ fn main() {
 /// `--features ffi-anchor`: compile 7-Zip's PPMd7 C reference (the vendored
 /// `external/7zip` submodule: Ppmd7.c model core + Ppmd7Dec.c/Ppmd7Enc.c, the
 /// `Ppmd7z_*` archive calls — PPMd var.H with the 7z range coder) as the
-/// bench/test oracle. Never part of the production crate.
+/// bench/test oracle, plus the confidence grid's second C leg: the py7zr /
+/// pyppmd vendored 2017 Pavlov snapshot of the var.H lineage
+/// (`external/ppmd-h` — the git-visible stand-in for Shkarin's original
+/// tarball, whose upstream host is offline; see
+/// study/confidence-audit-pippyzippy.md). The h17 leg renames every exported
+/// symbol (`h17_`) so it links beside the anchor's bridge, which keeps the
+/// 26.06 `Ppmd7_*` names for itself. Never part of the production crate.
 #[cfg(feature = "ffi-anchor")]
 mod ffi_anchor {
     use std::path::Path;
@@ -28,6 +34,13 @@ mod ffi_anchor {
                  git submodule update --init --depth 1 external/7zip"
             );
         }
+        let h17 = Path::new("external/ppmd-h/src/lib/ppmd");
+        if !h17.join("Ppmd7.c").exists() {
+            panic!(
+                "ffi-anchor needs the ppmd var.H-lineage sources: \
+                 git submodule update --init --depth 1 external/ppmd-h"
+            );
+        }
         println!("cargo:rerun-if-changed=benches/ffi");
         let mut b = cc::Build::new();
         b.include(c_dir)
@@ -38,6 +51,12 @@ mod ffi_anchor {
             .file("external/7zip/C/Ppmd7Dec.c")
             .file("external/7zip/C/Ppmd7Enc.c")
             .compile("pyz_7zip_ppmd7_c");
+        let mut h = cc::Build::new();
+        h.include(Path::new("external/ppmd-h/src/lib/ppmd"))
+            .opt_level(2)
+            .warnings(false)
+            .file("benches/ffi/ppmd7_h17.c")
+            .compile("pyz_h17_ppmd7_c");
     }
 }
 

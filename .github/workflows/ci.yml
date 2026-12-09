@@ -26,6 +26,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # dev-deps point into external/ppmd-rust (the 1.5 A/B leg); the
+          # other submodules back the ffi-anchor oracle (feature-gated).
+          submodules: recursive
 
       - name: Install Rust (stable)
         uses: dtolnay/rust-toolchain@stable

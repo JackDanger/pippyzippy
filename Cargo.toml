@@ -7,6 +7,8 @@ license = "Zlib"
 repository = "https://github.com/JackDanger/pippyzippy"
 authors = ["Jack Danger Canty"]
 build = "build.rs"
+# The audit's submodules (competitor oracle legs) and receipts stay local.
+exclude = ["external/", "study/"]
 
 [dependencies]
 thiserror = "1"
@@ -26,6 +28,15 @@ unstable-tagged-offsets = []
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
+# Confidence-audit legs (study/confidence-audit-pippyzippy.md): ppmd-turbo is
+# the strongest independent native-Rust competitor (bit-exact-with-7-Zip claim,
+# verified by the byte-identity gates on this branch); ppmd-rust 1.4 (the
+# Phase 1 backend this crate vendored from) ships direct via the registry, and
+# the 1.5 line is the upgrade-candidate A/B (path dep because cargo refuses
+# the same package twice; CI fetches external/ via checkout submodules).
+ppmd-turbo = "0.2"
+ppmd-rust-14 = { package = "ppmd-rust", version = "1.4" }
+ppmd-rust-15 = { package = "ppmd-rust", version = "1.5.2", path = "external/ppmd-rust" }
 
 [[bench]]
 name = "decode"
@@ -39,3 +50,17 @@ harness = false
 name = "ffi_anchor"
 harness = false
 required-features = ["ffi-anchor"]
+
+# The per-competitor confidence grid (adds turbo/h17/rust14/rust15 to the
+# anchor legs): benches/competitors.rs + benches/ffi/mod.rs.
+[[bench]]
+name = "competitors"
+harness = false
+required-features = ["ffi-anchor"]
+
+# Inline-shape byte-identity gates for every competitor leg (fixtures only, no
+# stream dir needed). The census-stream gates stay in tests/ffi_oracle.rs.
+[[test]]
+name = "byte_identity"
+required-features = ["ffi-anchor"]
+

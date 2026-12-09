@@ -20,6 +20,9 @@ the encode-walk section is the open alignment item.
 | align: encode walk (emit hop buffered, mirrored CByteOutBufWrap) | 🟡 emit hop done; hot-loop residual 1.02–1.03×C (ledger item) |
 | streaming | ⬜ |
 | fuzz | ⬜ |
+| confidence-audit competitor grid (`benches/competitors`, study/confidence-audit-pippyzippy.md) | ✅ vendored ppmd-h / ppmd-turbo / ppmd-rust-1.5 legs; real-member decode ≤ C anchor (geomean ≈ 0.97), encode residual ≈ +2.5 %C (open ledger), run-shape rows receipted NO-GO |
+
+**Confidence audit (2026-12-08, branch `perf/confidence-competitors`, stacked on this PR):** the competitor set (ppmd-turbo, ppmd-rust 1.4/1.5.2, the pyppmd 2017 var.H-lineage C) is vendored behind `--features ffi-anchor`; byte-identity gates pin ours == C == every competitor in both directions; per-section verdicts and the NO-GO ledger live in `study/confidence-audit-pippyzippy.md`.
 
 **Phase 1 backend (superseded):** `ppmd-rust v1.4.0` (pure-Rust PPMd7 port,
 CC0/MIT-0 license).

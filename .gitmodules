@@ -1,3 +1,15 @@
 [submodule "external/7zip"]
 	path = external/7zip
 	url = https://github.com/ip7z/7zip
+[submodule "external/ppmd-h"]
+	path = external/ppmd-h
+	url = https://github.com/miurahr/pyppmd
+	shallow = true
+[submodule "external/ppmd-rust"]
+	path = external/ppmd-rust
+	url = https://github.com/hasenbanck/ppmd-rust
+	shallow = true
+[submodule "external/ppmd-turbo"]
+	path = external/ppmd-turbo
+	url = https://github.com/scryer-media/ppmd-turbo
+	shallow = true
